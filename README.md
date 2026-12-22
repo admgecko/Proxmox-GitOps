@@ -116,6 +116,41 @@ Configuration uses cascading overrides to separate infrastructure defaults:
 
 See the [Configuration Reference](docs/reference/CONFIGURATION.md) for details.
 
+### Azure Arc (experimental LXC deployment)
+
+The shared `base` Ansible role can optionally install the Microsoft Connected
+Machine agent and onboard each container to Azure Arc. **Proxmox LXC is not a
+Microsoft-listed supported target for Azure Arc-enabled Servers**, so this is
+experimental. For a supported setup, onboard the Proxmox host (if its OS is
+supported) or run the workload in a supported VM.
+
+Arc is disabled by default. The shared base role reads non-secret settings from
+the workflow environment, which is populated from the Gitea organization
+variables synchronized from `globals.json` / `globals.stage.json`. Override
+these values locally in the corresponding ignored files
+(`globals.local.json` / `globals.stage.local.json`):
+
+```json
+{
+  "AZURE_ARC_ENABLED": true,
+  "AZURE_ARC_SUBSCRIPTION_ID": "...",
+  "AZURE_ARC_TENANT_ID": "...",
+  "AZURE_ARC_RESOURCE_GROUP": "rg-infrastructure",
+  "AZURE_ARC_LOCATION": "uksouth",
+  "AZURE_ARC_CLOUD": "AzureCloud",
+  "AZURE_ARC_SERVICE_PRINCIPAL_ID": "..."
+}
+```
+
+Store `AZURE_ARC_SERVICE_PRINCIPAL_SECRET` as a Gitea organization secret for
+both `main` and `stage` (where applicable); the deployment workflow passes it
+to Ansible without putting it in Git or organization variables. The service
+principal should have only the **Azure Connected Machine Onboarding** role on
+the target resource group. Enabling `AZURE_ARC_ENABLED` at organization scope
+onboards every LXC deployed through this shared base role. The container needs
+outbound HTTPS (TCP 443), a supported Linux distribution and systemd. LXC
+restrictions may prevent the agent from operating correctly.
+
 ### Lifecycle
 
 #### Default Pipeline
