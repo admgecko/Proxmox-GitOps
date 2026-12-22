@@ -50,7 +50,7 @@ ruby_block 'config_gitea_entra_oidc' do
     list.error!
 
     source_id = list.stdout.each_line.filter_map do |line|
-      match = line.match(/^\\s*(\\d+)\\s+entra(?:\\s|$)/)
+      match = line.match(/^\s*(\d+)\s+entra(?:\s|$)/)
       match && match[1]
     end.first
 
