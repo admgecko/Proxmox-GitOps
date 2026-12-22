@@ -60,12 +60,13 @@ ruby_block 'config_gitea_entra_oidc' do
     args = identity + [
       '--provider', 'openidConnect',
       '--key', client_id,
-      '--secret', client_secret,
       '--auto-discover-url', discovery
     ]
-    command = (base + [action] + args).map { |arg| Shellwords.escape(arg) }.join(' ') + " #{global}"
+    command = (base + [action] + args).map { |arg| Shellwords.escape(arg) }.join(' ')
+    command += " --secret \"$ENTRA_CLIENT_SECRET\" #{global}"
     result = Mixlib::ShellOut.new(command, user: node['app']['user'],
-      environment: { 'HOME' => node['git']['dir']['home'] }, sensitive: true).run_command
+      environment: { 'HOME' => node['git']['dir']['home'], 'ENTRA_CLIENT_SECRET' => client_secret },
+      log_level: :nothing).run_command
     result.error!
   end
 end
