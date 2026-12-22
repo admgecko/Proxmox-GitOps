@@ -1,5 +1,12 @@
 {
-    "LIBS_BROKER_ENDPOINT" : "mqtt://gitops:megawatt-cee-phonation-theirs@192.168.3.35:1883",
-    "LIBS_BRIDGE_ADAPTER"  : "zstack",
-    "LIBS_BRIDGE_SERIAL"   : "/dev/serial/by-id/"
+    "LIBS_BROKER_ENDPOINT": "mqtt://gitops:megawatt-cee-phonation-theirs@192.168.3.35:1883",
+    "LIBS_BRIDGE_ADAPTER": "zstack",
+    "LIBS_BRIDGE_SERIAL": "/dev/serial/by-id/",
+    "AZURE_ARC_ENABLED": false,
+    "AZURE_ARC_SUBSCRIPTION_ID": "",
+    "AZURE_ARC_TENANT_ID": "",
+    "AZURE_ARC_RESOURCE_GROUP": "",
+    "AZURE_ARC_LOCATION": "uksouth",
+    "AZURE_ARC_CLOUD": "AzureCloud",
+    "AZURE_ARC_SERVICE_PRINCIPAL_ID": ""
 }
