@@ -65,6 +65,14 @@ runs:
         SHARE: ${{ inputs.share }}
         HOST: ${{ env.HOST }}
         PROXMOX_DIR: ${{ inputs.dir || env.PROXMOX_DIR || '/tmp/config' }}
+        AZURE_ARC_ENABLED: ${{ env.AZURE_ARC_ENABLED }}
+        AZURE_ARC_SUBSCRIPTION_ID: ${{ env.AZURE_ARC_SUBSCRIPTION_ID }}
+        AZURE_ARC_TENANT_ID: ${{ env.AZURE_ARC_TENANT_ID }}
+        AZURE_ARC_RESOURCE_GROUP: ${{ env.AZURE_ARC_RESOURCE_GROUP }}
+        AZURE_ARC_LOCATION: ${{ env.AZURE_ARC_LOCATION }}
+        AZURE_ARC_CLOUD: ${{ env.AZURE_ARC_CLOUD }}
+        AZURE_ARC_SERVICE_PRINCIPAL_ID: ${{ env.AZURE_ARC_SERVICE_PRINCIPAL_ID }}
+        AZURE_ARC_SERVICE_PRINCIPAL_SECRET: ${{ env.AZURE_ARC_SERVICE_PRINCIPAL_SECRET }}
       run: |
         ansible-playbook default.yml \
           -e "ip=$IP" -e "id=$ID" -e "hostname=$HOSTNAME" \

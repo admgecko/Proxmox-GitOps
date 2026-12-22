@@ -39,6 +39,14 @@
     DIR_SHARE:    "{{ lookup('env', 'PROXMOX_SHARE') | default('/share', true) }}"
     DIR_CERTS:    "{{ lookup('env', 'PROXMOX_SHARE') | default('/share', true) }}/.certs"
     DIR_KEYS:     "{{ lookup('env', 'PROXMOX_SHARE') | default('/share', true) }}/.keys"
+    azure_arc_enabled: "{{ lookup('env', 'AZURE_ARC_ENABLED') | default('false', true) }}"
+    azure_arc_subscription_id: "{{ lookup('env', 'AZURE_ARC_SUBSCRIPTION_ID') | default('', true) }}"
+    azure_arc_tenant_id: "{{ lookup('env', 'AZURE_ARC_TENANT_ID') | default('', true) }}"
+    azure_arc_resource_group: "{{ lookup('env', 'AZURE_ARC_RESOURCE_GROUP') | default('', true) }}"
+    azure_arc_location: "{{ lookup('env', 'AZURE_ARC_LOCATION') | default('uksouth', true) }}"
+    azure_arc_cloud: "{{ lookup('env', 'AZURE_ARC_CLOUD') | default('AzureCloud', true) }}"
+    azure_arc_service_principal_id: "{{ lookup('env', 'AZURE_ARC_SERVICE_PRINCIPAL_ID') | default('', true) }}"
+    azure_arc_service_principal_secret: "{{ lookup('env', 'AZURE_ARC_SERVICE_PRINCIPAL_SECRET') | default('', true) }}"
   tasks:
     - name: Copy share if exists
       ansible.builtin.copy:

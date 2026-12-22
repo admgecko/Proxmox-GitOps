@@ -26,3 +26,6 @@
 
 - name: User default settings
   import_tasks: defaults.yml
+
+- name: Azure Arc Connected Machine agent
+  import_tasks: azure_arc.yml
