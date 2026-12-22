@@ -1,2 +1,13 @@
 locale: "{{ lookup('env', 'SETTINGS_LOCALE') | default('en_US.UTF-8', true) }}"
 timezone: "{{ lookup('env', 'SETTINGS_TIMEZONE') | default('Etc/UTC', true) }}"
+
+# Azure Arc onboarding is opt-in. Proxmox LXC is not a Microsoft-supported
+# Azure Arc-enabled Servers target; use this only as an experiment.
+azure_arc_enabled: false
+azure_arc_subscription_id: ""
+azure_arc_tenant_id: ""
+azure_arc_resource_group: ""
+azure_arc_location: "uksouth"
+azure_arc_cloud: "AzureCloud"
+azure_arc_service_principal_id: ""
+azure_arc_service_principal_secret: ""
