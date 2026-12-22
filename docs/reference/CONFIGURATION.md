@@ -180,11 +180,13 @@ proxmox.gitops.pm {
 
 ## Gitea sign-in with Microsoft Entra ID
 
-The `config` container provisions a Gitea OpenID Connect authentication source named `entra`. Configure these Gitea Actions values in the `main` organization:
+The `config` container provisions a Gitea OpenID Connect authentication source named `entra`. Make these values available to the **config container's runtime environment**:
 
 - `ENTRA_TENANT_ID` — Microsoft Entra tenant ID (GUID).
 - `ENTRA_CLIENT_ID` — application (client) ID from the Entra app registration.
-- `ENTRA_CLIENT_SECRET` — client secret **value**, stored as a Gitea Actions secret, not a variable.
+- `ENTRA_CLIENT_SECRET` — client secret **value**.
+
+The client secret is read from the config container's local environment and is passed to the Gitea admin command without being embedded in the command string logged by the recipe. Do not commit it to this repository or store it as a normal Gitea Actions variable. Use a secure, untracked local environment file or your secret-injection mechanism.
 
 The source is created or updated on configuration convergence when all three values are present. If any value is missing, provisioning is skipped and existing/local Gitea authentication remains unchanged.
 
