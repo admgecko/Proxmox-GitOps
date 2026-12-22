@@ -1,0 +1,103 @@
+---
+- name: Validate Azure Arc settings
+  ansible.builtin.assert:
+    that:
+      - azure_arc_subscription_id | length > 0
+      - azure_arc_tenant_id | length > 0
+      - azure_arc_resource_group | length > 0
+      - azure_arc_location | length > 0
+      - azure_arc_service_principal_id | length > 0
+      - azure_arc_service_principal_secret | length > 0
+      - ansible_service_mgr == "systemd"
+    fail_msg: >-
+      Azure Arc is enabled but required settings are missing or systemd is not
+      available. Proxmox LXC is not a Microsoft-supported Azure Arc server target.
+  when: azure_arc_enabled | bool
+
+- name: Check whether Azure Connected Machine agent is installed
+  ansible.builtin.stat:
+    path: /opt/azcmagent/bin/azcmagent
+  register: azure_arc_agent_binary
+  when: azure_arc_enabled | bool
+
+- name: Download Azure Connected Machine agent installer
+  ansible.builtin.get_url:
+    url: https://aka.ms/azcmagent
+    dest: /tmp/Install_linux_azcmagent.sh
+    owner: root
+    group: root
+    mode: "0700"
+  when:
+    - azure_arc_enabled | bool
+    - not azure_arc_agent_binary.stat.exists
+
+- name: Install Azure Connected Machine agent
+  ansible.builtin.command:
+    argv:
+      - bash
+      - /tmp/Install_linux_azcmagent.sh
+  args:
+    creates: /opt/azcmagent/bin/azcmagent
+  when:
+    - azure_arc_enabled | bool
+    - not azure_arc_agent_binary.stat.exists
+
+- name: Check existing Azure Arc connection
+  ansible.builtin.command:
+    argv:
+      - /opt/azcmagent/bin/azcmagent
+      - show
+  register: azure_arc_status
+  changed_when: false
+  failed_when: false
+  when:
+    - azure_arc_enabled | bool
+    - azure_arc_agent_binary.stat.exists or (not azure_arc_agent_binary.stat.exists)
+
+- name: Connect container to Azure Arc
+  ansible.builtin.command:
+    argv:
+      - /opt/azcmagent/bin/azcmagent
+      - connect
+      - --subscription-id
+      - "{{ azure_arc_subscription_id }}"
+      - --resource-group
+      - "{{ azure_arc_resource_group }}"
+      - --tenant-id
+      - "{{ azure_arc_tenant_id }}"
+      - --location
+      - "{{ azure_arc_location }}"
+      - --cloud
+      - "{{ azure_arc_cloud }}"
+      - --service-principal-id
+      - "{{ azure_arc_service_principal_id }}"
+      - --service-principal-secret
+      - "{{ azure_arc_service_principal_secret }}"
+  when:
+    - azure_arc_enabled | bool
+    - "'Connected' not in (azure_arc_status.stdout | default(''))"
+  no_log: true
+
+- name: Verify Azure Arc connection
+  ansible.builtin.command:
+    argv:
+      - /opt/azcmagent/bin/azcmagent
+      - show
+  register: azure_arc_final_status
+  changed_when: false
+  when: azure_arc_enabled | bool
+
+- name: Assert Azure Arc is connected
+  ansible.builtin.assert:
+    that:
+      - "'Connected' in azure_arc_final_status.stdout"
+    fail_msg: >-
+      Azure Connected Machine agent did not report a Connected state.
+      Check the agent logs and LXC service restrictions.
+  when: azure_arc_enabled | bool
+
+- name: Remove downloaded Azure Arc installer
+  ansible.builtin.file:
+    path: /tmp/Install_linux_azcmagent.sh
+    state: absent
+  when: azure_arc_enabled | bool
