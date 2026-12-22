@@ -36,7 +36,7 @@ ruby_block 'config_gitea_entra_oidc' do
   block do
     tenant_id = Env.get(self, 'entra_tenant_id').to_s.strip
     client_id = Env.get(self, 'entra_client_id').to_s.strip
-    client_secret = Env.get(self, 'entra_client_secret').to_s
+    client_secret = ENV['ENTRA_CLIENT_SECRET'].to_s
 
     # Leave local Gitea authentication unchanged until all Entra credentials exist.
     next if tenant_id.empty? || client_id.empty? || client_secret.empty?
