@@ -29,3 +29,45 @@ ruby_block "#{self.recipe_name}_application" do block do
     unit: { 'Service' => { 'Environment' => "USER=#{node['app']['user']} HOME=#{node['git']['dir']['home']}" } },
     subscribe: ["template[#{node['git']['dir']['app']}/app.ini]", "remote_file[#{node['git']['dir']['app']}/gitea]"] )
 end end
+
+require 'shellwords'
+
+ruby_block 'config_gitea_entra_oidc' do
+  block do
+    tenant_id = Env.get(self, 'entra_tenant_id').to_s.strip
+    client_id = Env.get(self, 'entra_client_id').to_s.strip
+    client_secret = ENV['ENTRA_CLIENT_SECRET'].to_s
+
+    # Leave local Gitea authentication unchanged until all Entra credentials exist.
+    next if tenant_id.empty? || client_id.empty? || client_secret.empty?
+
+    binary = "#{node['git']['dir']['app']}/gitea"
+    config = "#{node['git']['dir']['app']}/app.ini"
+    base = [binary, 'admin', 'auth']
+    global = ['--config', config].map { |arg| Shellwords.escape(arg) }.join(' ')
+    list = Mixlib::ShellOut.new("#{base.map { |arg| Shellwords.escape(arg) }.join(' ')} list #{global}",
+      user: node['app']['user'], environment: { 'HOME' => node['git']['dir']['home'] }).run_command
+    list.error!
+
+    source_id = list.stdout.each_line.filter_map do |line|
+      match = line.match(/^\s*(\d+)\s+entra(?:\s|$)/)
+      match && match[1]
+    end.first
+
+    action = source_id ? 'update-oauth' : 'add-oauth'
+    identity = source_id ? ['--id', source_id] : ['--name', 'entra']
+    discovery = "https://login.microsoftonline.com/#{tenant_id}/v2.0/.well-known/openid-configuration"
+    args = identity + [
+      '--provider', 'openidConnect',
+      '--key', client_id,
+      '--auto-discover-url', discovery
+    ]
+    command = (base + [action] + args).map { |arg| Shellwords.escape(arg) }.join(' ')
+    command += " --secret \"$ENTRA_CLIENT_SECRET\" #{global}"
+    result = Mixlib::ShellOut.new(command, user: node['app']['user'],
+      environment: { 'HOME' => node['git']['dir']['home'], 'ENTRA_CLIENT_SECRET' => client_secret },
+      log_level: :nothing).run_command
+    result.error!
+  end
+end
+
