@@ -176,3 +176,30 @@ proxmox.gitops.pm {
 - `./libs/proxy/files/default/config/10-assistant.local.caddy`
 - `./local/config.local.json`
 - `./container.local.env`
+
+
+## Gitea sign-in with Microsoft Entra ID
+
+The `config` container provisions a Gitea OpenID Connect authentication source named `entra`. Configure these Gitea Actions values in the `main` organization:
+
+- `ENTRA_TENANT_ID` — Microsoft Entra tenant ID (GUID).
+- `ENTRA_CLIENT_ID` — application (client) ID from the Entra app registration.
+- `ENTRA_CLIENT_SECRET` — client secret **value**, stored as a Gitea Actions secret, not a variable.
+
+The source is created or updated on configuration convergence when all three values are present. If any value is missing, provisioning is skipped and existing/local Gitea authentication remains unchanged.
+
+In the Entra app registration, add a **Web** redirect URI matching the public Gitea URL:
+
+```text
+https://<GITEA_DOMAIN>/user/oauth2/entra/callback
+```
+
+The tenant-specific v2 discovery endpoint is:
+
+```text
+https://login.microsoftonline.com/<ENTRA_TENANT_ID>/v2.0/.well-known/openid-configuration
+```
+
+Ensure Gitea's externally visible `ROOT_URL` is HTTPS and matches the hostname used in the redirect URI (including any reverse-proxy path prefix). Keep a local Gitea administrator account available as a recovery path. Existing users may need to link their Entra identity or be matched by email according to Gitea's account-linking behavior.
+
+The source is named `entra` because its name is part of the callback URL; changing it later requires updating the Entra redirect URI too.
