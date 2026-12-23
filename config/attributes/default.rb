@@ -31,6 +31,7 @@ default['git']['env']['secrets']      = [ 'credentials', 'user' ]
 default['git']['env']['main']         = [ "./globals.json", "./globals.local.json" ] # order prioritize .*.local.*
 default['git']['env']['stage']        = [ "./globals.stage.json", "./globals.stage.local.json" ] # order prioritize .*.local.*
 
+default['git']['domain']              = Env.get(self, 'gitea_domain').to_s.strip.presence || node['host']
 default['git']['port']['http']        = 8080
 default['git']['port']['ssh']         = 2222
 default['git']['host']['local']       = "http://#{Constants::LOCALHOST}"
