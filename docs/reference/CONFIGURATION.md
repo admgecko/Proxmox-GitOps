@@ -169,6 +169,30 @@ proxmox.gitops.pm {
 }
 ```
 
+#### Gitea HTTPS with Let's Encrypt
+
+Gitea remains HTTP on its private container address; the Caddy reverse proxy terminates public HTTPS and obtains/renews a Let's Encrypt certificate automatically. No Let's Encrypt API token or certificate private key is required for the standard HTTP-01 flow.
+
+1. Choose a public DNS name for Gitea (for example, `git.example.com`) and point its A/AAAA record at the public address that forwards to the proxy container.
+2. Ensure inbound TCP ports **80 and 443** reach the Caddy proxy container. Port 80 is required for ACME HTTP-01 validation and HTTP-to-HTTPS redirects; 443 serves Gitea.
+3. Add the following keys to the existing, untracked `globals.local.json` (or `globals.stage.local.json` for stage-only settings). Keep this file out of Git:
+
+```json
+{
+  "GITEA_DOMAIN": "git.example.com",
+  "GITEA_UPSTREAM": "192.168.3.25:8080",
+  "LETS_ENCRYPT_EMAIL": "admin@example.com"
+}
+```
+
+   - `GITEA_DOMAIN` is the public DNS hostname (no scheme or path).
+   - `GITEA_UPSTREAM` is the Gitea container's private IP and HTTP port; update it if `container.env` changes.
+   - `LETS_ENCRYPT_EMAIL` is an optional ACME account/contact address. It is not a password or API secret.
+4. Deploy/reconverge the Gitea `config` container and `proxy` container so Gitea's `ROOT_URL` becomes `https://GITEA_DOMAIN/` and Caddy loads the public site route.
+5. Verify public DNS, port forwarding, and that the proxy can reach the Gitea upstream. Then browse to `https://GITEA_DOMAIN/` and confirm the browser reports a trusted certificate.
+
+The certificate and ACME account state are persisted under `/share/.certs/caddy`, on the shared storage. Do not commit certificate files, private keys, or the local global configuration. If the domain is not configured, the existing internal HTTP Gitea URL and proxy behavior remain unchanged.
+
 #### Optional
 
 - `./globals.local.json`
