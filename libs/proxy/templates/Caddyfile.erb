@@ -59,6 +59,9 @@
 
 <% if @gitea_domain.present? -%>
 <%= @gitea_domain %> {
+  tls {
+    dns ionos {env.IONOS_API_TOKEN}
+  }
   import default gitea <%= @gitea_upstream %>
 }
 <% end -%>

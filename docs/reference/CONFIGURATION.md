@@ -171,27 +171,29 @@ proxmox.gitops.pm {
 
 #### Gitea HTTPS with Let's Encrypt
 
-Gitea remains HTTP on its private container address; the Caddy reverse proxy terminates public HTTPS and obtains/renews a Let's Encrypt certificate automatically. No Let's Encrypt API token or certificate private key is required for the standard HTTP-01 flow.
+Gitea remains HTTP on its private container address; the Caddy reverse proxy terminates public HTTPS. Caddy uses the IONOS DNS-01 ACME challenge to issue and renew certificates. The proxy's Caddy binary is built with the `github.com/caddy-dns/ionos` module by `xcaddy`.
 
-1. Choose a public DNS name for Gitea (for example, `git.example.com`) and point its A/AAAA record at the public address that forwards to the proxy container.
-2. Ensure inbound TCP ports **80 and 443** reach the Caddy proxy container. Port 80 is required for ACME HTTP-01 validation and HTTP-to-HTTPS redirects; 443 serves Gitea.
+1. Choose a public DNS name for Gitea (for example, `git.example.com`) and ensure its A/AAAA records point to the public address for the Caddy proxy.
+2. Create an IONOS Auth API token with permission to manage DNS records for the zone. The IONOS provider accepts the token in the format supplied by the IONOS DNS API. Restrict access to the token and rotate it if exposed.
 3. Add the following keys to the existing, untracked `globals.local.json` (or `globals.stage.local.json` for stage-only settings). Keep this file out of Git:
 
 ```json
 {
   "GITEA_DOMAIN": "git.example.com",
   "GITEA_UPSTREAM": "192.168.3.25:8080",
-  "LETS_ENCRYPT_EMAIL": "admin@example.com"
+  "LETS_ENCRYPT_EMAIL": "admin@example.com",
+  "IONOS_API_TOKEN": "<IONOS Auth API token>"
 }
 ```
 
    - `GITEA_DOMAIN` is the public DNS hostname (no scheme or path).
    - `GITEA_UPSTREAM` is the Gitea container's private IP and HTTP port; update it if `container.env` changes.
-   - `LETS_ENCRYPT_EMAIL` is an optional ACME account/contact address. It is not a password or API secret.
-4. Deploy/reconverge the Gitea `config` container and `proxy` container so Gitea's `ROOT_URL` becomes `https://GITEA_DOMAIN/` and Caddy loads the public site route.
-5. Verify public DNS, port forwarding, and that the proxy can reach the Gitea upstream. Then browse to `https://GITEA_DOMAIN/` and confirm the browser reports a trusted certificate.
+   - `LETS_ENCRYPT_EMAIL` is the optional ACME account/contact address.
+   - `IONOS_API_TOKEN` is the IONOS Auth API token. It is a secret; never commit it or put it in the Caddyfile.
+4. Deploy/reconverge the proxy and Gitea config containers. The proxy build includes the IONOS DNS provider module. The recipe writes the token to `/share/.certs/caddy/ionos.env` with restrictive permissions and loads it into the Caddy service through systemd's `EnvironmentFile`. Caddy references it as `{env.IONOS_API_TOKEN}`.
+5. Verify the DNS-01 challenge succeeds and browse to `https://GITEA_DOMAIN/` to confirm the browser reports a trusted certificate and Gitea-generated URLs use HTTPS.
 
-The certificate and ACME account state are persisted under `/share/.certs/caddy`, on the shared storage. Do not commit certificate files, private keys, or the local global configuration. If the domain is not configured, the existing internal HTTP Gitea URL and proxy behavior remain unchanged.
+DNS-01 validation writes temporary TXT records through the IONOS API, so inbound TCP port **80 is not required for certificate issuance**. TCP **443 must reach Caddy** to serve HTTPS. Port 80 may still be opened if you want Caddy to serve HTTP-to-HTTPS redirects. The certificate and ACME account state are persisted under `/share/.certs/caddy`. Do not commit certificate files, private keys, the IONOS token, or local global configuration. If `GITEA_DOMAIN` is configured without `IONOS_API_TOKEN`, proxy convergence fails with an explicit configuration error rather than silently using HTTP-01.
 
 #### Optional
 
