@@ -1,6 +1,6 @@
 Env.dump(self, *Default.defaults(self), repo: Default.name(self))
 
-Common.directories(self, [ node['proxy']['dir']['app'], node['proxy']['dir']['config'], node['proxy']['dir']['logs'] ] )
+Common.directories(self, [ node['proxy']['dir']['app'], node['proxy']['dir']['config'], node['proxy']['dir']['logs'], "#{node['proxy']['dir']['certs']}/caddy" ] )
 
 package 'golang-go'
 
@@ -44,7 +44,10 @@ template "#{node['proxy']['dir']['app']}/Caddyfile" do
   variables( hosts: lazy { node.run_state['proxy_hosts'] || [] },  app_dir: node['proxy']['dir']['app'],
     config_dir: node['proxy']['dir']['config'], log_dir: node['proxy']['dir']['logs'], logs_roll_size: node['proxy']['logs']['roll_size'],
     logs_roll_keep: node['proxy']['logs']['roll_keep'], logs_roll_for: node['proxy']['logs']['roll_for'],
-    internal: node['proxy']['config']['internal'] )
+    internal: node['proxy']['config']['internal'],
+    gitea_domain: Env.get(self, 'gitea_domain').to_s.strip,
+    gitea_upstream: Env.get(self, 'gitea_upstream').to_s.strip.presence || '192.168.3.25:8080',
+    acme_email: Env.get(self, 'lets_encrypt_email').to_s.strip )
 end
 
 Common.application(self, cookbook_name, actions: [:start, :enable],
