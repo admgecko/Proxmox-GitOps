@@ -18,7 +18,7 @@ template "#{node['git']['dir']['app']}/app.ini" do
     app_dir: node['git']['dir']['app'], home_dir: node['git']['dir']['home'],
     http_port: node['git']['port']['http'], ssh_port: node['git']['port']['ssh'],
     org_main: node['git']['org']['main'])
-  action :create_if_missing
+  action :create
 end
 
 include_recipe('config::customize') if node['git']['conf']['customize']
