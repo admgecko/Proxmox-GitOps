@@ -12,4 +12,5 @@
     "GITEA_DOMAIN": "git.39ctl.furtherthinking.net",
     "GITEA_UPSTREAM": "192.168.3.25:8080",
     "LETS_ENCRYPT_EMAIL": "support@furtherthinking.net"
+    "IONOS_API_TOKEN": "<your IONOS Auth API token>"
 }
