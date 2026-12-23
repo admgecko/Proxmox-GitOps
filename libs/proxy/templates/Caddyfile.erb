@@ -1,5 +1,8 @@
 {
-  storage file_system <%= @app_dir %>
+  storage file_system /share/.certs/caddy
+  <% if @acme_email.present? -%>
+  email <%= @acme_email %>
+  <% end -%>
 
   order log before handle
 }
@@ -51,6 +54,12 @@
   tls internal
 
   import <%= @config_dir %>/*<%= hostname %>.caddy
+}
+<% end -%>
+
+<% if @gitea_domain.present? -%>
+<%= @gitea_domain %> {
+  import default gitea <%= @gitea_upstream %>
 }
 <% end -%>
 
