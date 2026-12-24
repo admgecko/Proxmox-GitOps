@@ -8,5 +8,8 @@
     "AZURE_ARC_RESOURCE_GROUP": "",
     "AZURE_ARC_LOCATION": "uksouth",
     "AZURE_ARC_CLOUD": "AzureCloud",
-    "AZURE_ARC_SERVICE_PRINCIPAL_ID": ""
+    "AZURE_ARC_SERVICE_PRINCIPAL_ID": "",
+    "GITEA_DOMAIN": "git.39ctl.furtherthinking.net",
+    "GITEA_UPSTREAM": "192.168.3.25:8080",
+    "LETS_ENCRYPT_EMAIL": "support@furtherthinking.net"
 }

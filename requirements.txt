@@ -1,0 +1,2 @@
+# Ansible runtime used by this repository's provisioning/playbook workflows.
+ansible-core
