@@ -13,6 +13,7 @@ end end
 
 ruby_block "#{self.recipe_name}_register" do
   block do
+    sleep(3)
     Logs.error("gitea unreachable", raise: true) unless Utils.wait("#{node['git']['host']['local']}:#{node['git']['port']['http']}")
 
     (token = Mixlib::ShellOut.new("#{node['git']['dir']['app']}/gitea actions --config #{node['git']['dir']['app']}/app.ini generate-runner-token",
