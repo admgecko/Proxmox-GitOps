@@ -9,7 +9,7 @@
     PROXMOX_DIR:      "{{ lookup('env', 'PROXMOX_DIR')      | default('/tmp/config', true) }}"
     DIR_SHARE:        "{{ lookup('env', 'PROXMOX_SHARE')    | default('/share', true) }}"
     DIR_CERTS:        "{{ lookup('env', 'PROXMOX_SHARE')    | default('/share', true) }}/.certs"
-    DIR_KEYS:         "{{ lookup('env', 'PROXMOX_SHARE')    | default('/share', true) }}/.keys"
+    DIR_KEYS:         "/home/app/.ssh"
   tasks:
     - name: Ensure directories
       file:
