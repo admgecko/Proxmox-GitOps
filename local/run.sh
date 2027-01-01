@@ -117,6 +117,24 @@ if [[ "$UNMANAGED" == "true" || "$LIB" != "config" ]]; then
     find /share/.keys -type f -name "*.pub" -exec chmod 644 {} +' || err "share: initialization"
 fi
 
+# Prepare a private, runner-readable copy of the shared SSH key.
+docker exec "$CONTAINER_ID" bash -c '
+  key="/share/.keys/${ID:-100}"
+  id="${ID:-100}"
+
+  if [[ ! -r "$key" ]]; then
+    echo "Missing or unreadable SSH private key: $key" >&2
+    exit 1
+  fi
+
+  install -d -o app -g app -m 0700 /home/app/.ssh
+  install -o app -g app -m 0600 "$key" "/home/app/.ssh/$id"
+
+  if [[ -f "${key}.pub" ]]; then
+    install -o app -g app -m 0644 "${key}.pub" "/home/app/.ssh/$id.pub"
+  fi
+' || err "runner key: initialization"
+
 # Main
 
 files() { log "${DOCKER_CONTAINER} [${CONTAINER_ID:0:6}]" "files"
