@@ -2,6 +2,7 @@
 - name: "Base Container"
   hosts: localhost
   gather_facts: no
+  become: false
   vars:
     PROXMOX_NODE:     "{{ lookup('env', 'PROXMOX_NODE')     | default('pve', true) }}"
     PROXMOX_STORAGE:  "{{ lookup('env', 'PROXMOX_STORAGE')  | default('local:vztmpl', true) }}"
@@ -21,6 +22,7 @@
         - "{{ DIR_KEYS }}"
 
     - name: Generate container key on host
+      become: false 
       community.crypto.openssh_keypair:
         path: "{{ DIR_KEYS }}/{{ id }}"
         type: ed25519
@@ -48,13 +50,37 @@
     azure_arc_service_principal_id: "{{ lookup('env', 'AZURE_ARC_SERVICE_PRINCIPAL_ID') | default('', true) }}"
     azure_arc_service_principal_secret: "{{ lookup('env', 'AZURE_ARC_SERVICE_PRINCIPAL_SECRET') | default('', true) }}"
   tasks:
-    - name: Copy share if exists
+    - name: Copy shared directories
       ansible.builtin.copy:
-        src: /share/
-        dest: "{{ DIR_SHARE }}"
-        remote_src: no
+        src: "/share/{{ item }}/"
+        dest: "{{ DIR_SHARE }}/{{ item }}/"
+        mode: preserve
+      loop:
+        - .certs
+        - .local
+        - snapshots
       when: share | default(false) | bool
 
+    - name: Ensure remote SSH key directory exists
+      ansible.builtin.file:
+        path: "{{ DIR_KEYS }}"
+        state: directory
+        mode: '0700'
+      when: share | default(false) | bool
+
+    - name: Copy container private SSH key
+      ansible.builtin.copy:
+        src: "/home/app/.ssh/{{ id }}"
+        dest: "{{ DIR_KEYS }}/{{ id }}"
+        mode: '0600'
+      when: share | default(false) | bool
+
+    - name: Copy container public SSH key
+      ansible.builtin.copy:
+        src: "/home/app/.ssh/{{ id }}.pub"
+        dest: "{{ DIR_KEYS }}/{{ id }}.pub"
+        mode: '0644'
+      when: share | default(false) | bool
     - name: Apply base configuration
       ansible.builtin.include_role:
         name: base
