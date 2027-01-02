@@ -17,11 +17,28 @@ end
 
 # Self-management
 
-file "#{node['git']['dir']['home']}/.ssh/config" do
+ssh_dir = "#{node['git']['dir']['home']}/.ssh"
+runtime_key = "#{ssh_dir}/#{node['id']}"
+
+directory ssh_dir do
+  owner node['app']['user']
+  group node['app']['group']
+  mode '0700'
+end
+
+file runtime_key do
+  content lazy { ::File.read(node['key']) }
+  owner node['app']['user']
+  group node['app']['group']
+  mode '0600'
+end
+
+file "#{ssh_dir}/config" do
   content <<~CONF
     Host #{node['host']}
       HostName #{node['host']}
-      IdentityFile #{node['key']}
+      IdentityFile #{runtime_key}
+      IdentitiesOnly yes
       StrictHostKeyChecking no
   CONF
   owner node['app']['user']
