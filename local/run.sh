@@ -119,7 +119,7 @@ if [[ "$UNMANAGED" == "true" || "$LIB" != "config" ]]; then
   docker exec "$CONTAINER_ID" bash -c 'mkdir -p /share/.keys /share/.certs
     if [ -d /share-seed ]; then cp -an /share-seed/. /share/; fi
     if [ ! -f "/share/.keys/${ID:-100}" ]; then ssh-keygen -q -t ed25519 -N "" -f "/share/.keys/${ID:-100}"; fi
-    chown -R app:config /share/.keys
+    chown -R config:config /share/.keys
     find /share/.keys -type f ! -name "*.pub" -exec chmod 600 {} +
     find /share/.keys -type f -name "*.pub" -exec chmod 644 {} +' || err "share: initialization"
 fi
