@@ -26,6 +26,7 @@ directory ssh_dir do
   mode '0700'
 end
 
+# Keep the shared key private, but give the application user its own copy.
 file runtime_key do
   content lazy { ::File.read(node['key']) }
   owner node['app']['user']
